@@ -81,8 +81,8 @@ How it all fits together is in [docs/architecture.md](docs/architecture.md).
 model. SerhiYe decides what gets built and how it should work, and tries it out. Commits that
 Claude worked on say so.
 
-**Found a security problem?** Please report it privately, through **Security → Report a
-vulnerability** on GitHub.
+**Found a security problem?** Please report it privately, with
+[this form](https://github.com/SerhiYe/Panfolder/security/advisories/new).
 
 ## License
 

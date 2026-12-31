@@ -1,0 +1,47 @@
+# Publishes the demo page, https://serhiye.github.io/Panfolder/, after each change to
+# the app's page: src/web, with the sample pictures from the branch demo-pictures.
+#
+# It uses only GitHub's own tools, each fixed to one exact version by its ID, and may do
+# nothing but read this repo and publish the page.
+name: Demo page
+
+on:
+  push:
+    branches: [main]
+    paths: [src/web/**, .github/workflows/demo.yml]
+  workflow_dispatch: # a button to run it by hand, such as after changing the pictures
+
+permissions: {}
+
+concurrency: demo-page # one at a time
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # proves to GitHub Pages that the page comes from here
+    environment:
+      name: github-pages
+      url: ${{ steps.page.outputs.page_url }}
+    steps:
+      - name: Get the page
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the pictures
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: demo-pictures
+          path: pictures
+          persist-credentials: false
+      - name: Put them together
+        run: cp -r pictures/samples src/web/samples
+      - name: Pack the page
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: src/web
+      - name: Publish it
+        id: page
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -4,6 +4,9 @@ A two-panel file manager with cloud support, for Windows 10 and 11.
 
 ![Two panels with sample files: photos of Dubrovnik as thumbnails on the left, a list of files with details on the right](docs/images/panels.webp)
 
+**[Try it in your browser](https://serhiye.github.io/Panfolder/)** with sample files. Nothing to
+install, and nothing you do there is real.
+
 The goal is an app that is:
 
 - **Private.** It contacts only the services you connect. No telemetry, and no servers of

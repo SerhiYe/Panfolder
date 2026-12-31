@@ -6,6 +6,7 @@ What changed for people who use Panfolder, newest first.
 
 ### 2026-12-31
 
+- A [demo in the browser](https://serhiye.github.io/Panfolder/), with sample files.
 - A file name with a hidden direction mark can no longer scramble the app's questions.
 - When Google can't be reached, the message says so without a long internet address.
 

@@ -1,10 +1,12 @@
 // A window shows only the app itself: nothing the user clicks or drops may
 // replace its page.
 
-import { call } from '../bridge.js';
+import { call, inApp } from '../bridge.js';
 
 /** Keeps the window on its page. Every page of the app calls this first. */
 export function stayOnThisPage() {
+  if (!inApp) return; // a plain browser opens links by itself
+
   // Links and window.open() go to the default browser instead (Go only opens Google pages).
   window.open = (url) => {
     call('openInBrowser', { url: String(url) }).catch((error) => alert(error.message));

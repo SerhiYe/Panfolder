@@ -33,6 +33,13 @@ closing the main window quits the app.
   `window_windows.go` turns that off. Microsoft may change its switches at any time, so the
   app must never depend on one.
 
+### The demo page
+
+<https://serhiye.github.io/Panfolder/> is the app's own page in a plain browser. There's no Go
+there, so it shows only the sample files. After each change to `src/web`, GitHub publishes it again
+(`.github/workflows/demo.yml`), with the sample pictures from the branch `demo-pictures`. They're in
+a branch of their own to stay out of the code and the exe; in the app, the sample files show icons.
+
 ### Files and folders
 
 - **Providers** are the places files come from: today Google Drive and the sample files.
@@ -80,6 +87,7 @@ closing the main window quits the app.
 
 ```
 build.bat             Builds the app into dist/
+.github/workflows/    What GitHub does by itself: publishing the demo page
 src/
   main.go             Start-up and shutdown
   window_windows.go   The windows on Windows (WebView2)
@@ -88,7 +96,8 @@ src/
   google/             Sign-in and the Drive calls the app uses. The only Go code that knows Google
   config/             The data folder (portable or not), settings, the saved sign-in
   web/                The page, built into the exe
-    index.html, app.js          The main window: the setup page, then Drive or the sample files
+    index.html, app.js          The main window: the setup page, then Drive or the sample files.
+                                In a plain browser, only the sample files: the demo page
     settings.html, settings.js  The settings window
     style.css
     bridge.js         The only file that calls Go

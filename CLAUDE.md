@@ -85,7 +85,9 @@ nothing in the shared code should depend on it.
 ### Testing the page in a browser
 
 `.claude/launch.json` serves `src/web/` at `http://localhost:8137` with Python's built-in
-web server. Without Go, only **Try it with sample files** works there.
+web server. Without Go, it shows only the sample files, like the
+[demo page](https://serhiye.github.io/Panfolder/), but without their pictures: those are in the
+branch `demo-pictures`.
 
 - Claude's built-in browser can't press Num* and drops Shift and Ctrl on clicks. Send those
   events from JavaScript instead.

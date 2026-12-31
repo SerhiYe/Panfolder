@@ -4,18 +4,13 @@ import * as settings from '../model/settings.js';
 import * as google from '../providers/google-drive.js';
 import { shortcutOf, shortcuts } from './keyboard.js';
 
-/** The state to show when Go can't be asked, such as when the page runs in a plain browser. */
-const OUTSIDE_THE_APP = {
-  hasKey: false, keyNumber: '', signedIn: false, signingIn: false, dataDir: '', portable: false,
-};
-
 /**
  * Shows the setup page.
  * @param {HTMLElement} root
- * @param {google.Status | undefined} status  Undefined outside the app
+ * @param {google.Status} status
  * @param {{onSignedIn: () => void, onTrySamples: () => void, message?: string}} options
  */
-export function showSetup(root, status = OUTSIDE_THE_APP, { onSignedIn, onTrySamples, message = '' }) {
+export function showSetup(root, status, { onSignedIn, onTrySamples, message = '' }) {
   root.onkeydown = (event) => { // instead of the file panels' keys
     if (shortcuts[shortcutOf(event)] === 'openSettings') settings.showWindow();
   };
@@ -89,8 +84,7 @@ export function showSetup(root, status = OUTSIDE_THE_APP, { onSignedIn, onTrySam
     $('.key-status').textContent = s.hasKey ? `Key ${s.keyNumber} added ✓` : '';
     $('.sign-in').disabled = !s.hasKey || s.signingIn;
     $('.waiting').hidden = !s.signingIn;
-    $('.data-dir').textContent = !s.dataDir ? '' : `Settings and sign-in are saved in ${s.dataDir}` +
-      (s.portable ? ' (portable mode)' : '');
+    $('.data-dir').textContent = `Settings and sign-in are saved in ${s.dataDir}${s.portable ? ' (portable mode)' : ''}`;
   }
 
   /** Runs a call to Go, showing its error if it fails. */

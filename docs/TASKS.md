@@ -96,7 +96,6 @@ under [Details](#details) by their ID. Finished tasks are in the [changelog](../
 | ID | Task | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | 44 | An icon for the app | – | S | |
-| 45 | The sample files as a live demo on GitHub Pages | – | S | |
 | 53 | Review `build.bat` and the build instructions | Medium | S | |
 
 ## Details
@@ -361,12 +360,6 @@ folder grows over months, and whether its `settings_diagnostic.log` has a limit.
 
 If it can be made safe and trustworthy. Start with an optional check that only points to
 the new release; updating by itself may come later.
-
-### 45. The sample files as a live demo on GitHub Pages
-
-After each upload, GitHub puts the demo page together: the page from `src/web`, and the
-pictures from the branch `demo-pictures` in a folder called `samples`. So the demo always
-shows the newest code, and the pictures stay out of the code and the exe.
 
 ### 47. Each panel can show its own place
 

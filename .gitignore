@@ -1,0 +1,13 @@
+# The built app
+dist/
+
+# Local notes and settings, and Google keys
+*.local.*
+client_secret*.json
+
+# Logs and what Python and the system leave behind
+*.log
+__pycache__/
+Thumbs.db
+desktop.ini
+.DS_Store

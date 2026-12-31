@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "page",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8137", "--bind", "127.0.0.1", "--directory", "src/web"],
+      "port": 8137
+    }
+  ]
+}

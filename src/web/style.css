@@ -1,0 +1,386 @@
+:root {
+  /* Dark theme, the default. A light theme and a "follow Windows" setting can
+     come later by giving these variables other values. --bg must match
+     "background" in window_windows.go. */
+  color-scheme: dark; /* dark scrollbars, checkboxes and other built-in controls */
+  --bg: #1f1f1f;
+  --bar: #181818;      /* toolbars and column headers */
+  --text: #d6d6d6;
+  --muted: #9d9d9d;
+  --line: #333333;
+  --accent: #4daafc;
+  --hover: #2a2d2e;
+  --button: #2b2b2b;
+  --button-hover: #383838;
+  --error: #f48771;
+  --cursor: #04395e;     /* the row under the keyboard cursor, in the active panel */
+  --selected: #e5c07b;   /* the text of selected items */
+  --folder: #dcb67a;     /* folder icons */
+  font: 14px "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font: inherit;
+  padding: 0.35em 1em;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--button);
+  color: inherit;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--button-hover); }
+button:disabled { color: var(--muted); cursor: default; }
+
+input[type=text], input[type=search], select {
+  padding: 0.3em 0.4em;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+:is(input[type=text], input[type=search], select):focus { outline: none; border-color: var(--accent); }
+
+a { color: var(--accent); }
+:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+
+.error {
+  color: var(--error);
+  white-space: pre-wrap;
+}
+
+/* Setup page */
+
+.setup {
+  max-width: 44em;
+  margin: 0 auto;
+  padding: 1em 2em 2em;
+  overflow-y: auto;
+}
+.setup h2 { font-size: 1.1em; margin: 1.6em 0 0.5em; }
+.setup .intro, .hints, .data-dir { color: var(--muted); }
+.hints { margin: 0.6em 0 0; padding-left: 1.4em; line-height: 1.6; }
+.data-dir { margin-top: 2.5em; font-size: 0.9em; }
+.waiting { margin-left: 1em; color: var(--muted); }
+
+.drop-zone {
+  display: block;
+  padding: 1.5em;
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+  text-align: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+.drop-zone:hover, .drop-zone.over { border-color: var(--accent); color: var(--accent); }
+
+/* The two file panels */
+
+.commander {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  outline: none;
+}
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  padding: 0.3em 0.5em;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.app-bar .source { flex: 1; color: var(--muted); }
+.app-bar button { padding: 0.15em 0.8em; margin-left: 0.4em; }
+
+.panels { flex: 1; display: flex; min-height: 0; }
+
+.panel {
+  /* Name takes the room the other columns leave; below the smallest width the list scrolls sideways.
+     --date-width depends on the date format, so commander.js sets it. */
+  --columns: minmax(12em, 1fr) var(--date-width) var(--date-width) 5.5em 6.5em 4.5em 7.5em;
+  --columns-width: calc(36em + 2 * var(--date-width));
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+.panel + .panel { border-left: 1px solid var(--line); }
+
+.bar { display: flex; align-items: center; background: var(--bar); }
+.roots { flex: 1; display: flex; gap: 0.3em; padding: 0.3em 0.4em; }
+.roots button { padding: 0.1em 0.7em; }
+.roots button.current, .views button.current { border-color: var(--accent); }
+
+/* List and grid: buttons with a small picture of each */
+.views { display: flex; gap: 0.2em; padding: 0.3em 0.4em; }
+.views button { width: 2.2em; align-self: stretch; padding: 0; }
+.views button::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 2h14v2.5H1zm0 4.75h14v2.5H1zm0 4.75h14V14H1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.views .view-grid::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z'/%3E%3C/svg%3E");
+}
+
+/* The folder's path. When it's too long, its start is cut off, so the current folder shows. */
+.path {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.1em;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.15em 0.3em;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.path::after { content: ""; flex: 1; } /* takes the free room, so a path that fits starts at the left */
+.path button { border: none; background: none; padding: 0.1em 0.3em; }
+.path button:last-child { font-weight: 600; }
+.path span { color: var(--muted); }
+.panel.active .path { background: var(--cursor); }
+
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.list { flex: 1; overflow: auto; }
+
+.header, .row {
+  display: grid;
+  grid-template-columns: var(--columns);
+  min-width: var(--columns-width);
+  height: var(--row);
+  line-height: var(--row);
+}
+.header > div, .row > div {
+  padding: 0 0.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header .size, .row .size { text-align: right; }
+.row .modified, .row .created, .row .size { font-variant-numeric: tabular-nums; }
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bar);
+  color: var(--muted);
+  box-shadow: 0 1px var(--line);
+}
+.header > div { cursor: pointer; }
+.header > div:hover { color: var(--text); }
+
+.rows { min-width: var(--columns-width); }
+
+.row .icon { margin-right: 0.4em; }
+.row.shortcut .name { font-style: italic; }
+
+.row.selected { color: var(--selected); }
+.row.cursor { outline: 1px dashed var(--muted); outline-offset: -1px; }
+.panel.active .row.cursor { background: var(--cursor); outline: 1px solid var(--accent); }
+
+.status {
+  padding: 0.2em 0.5em;
+  border-top: 1px solid var(--line);
+  background: var(--bar);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status.error { color: var(--error); }
+
+/* The grid: a tile per item, with a thumbnail or a big icon. Sizes come from grid-layout.js. */
+
+.grid { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sort-bar {
+  display: flex;
+  height: 22px;
+  line-height: 22px;
+  padding: 0 0.3em;
+  background: var(--bar);
+  color: var(--muted);
+  box-shadow: 0 1px var(--line);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sort-bar > * { padding: 0 0.45em; }
+.sort-bar > div { cursor: pointer; }
+.sort-bar > div:hover { color: var(--text); }
+.grid .scroller { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.grid .shown { display: grid; }
+
+.tile {
+  box-sizing: border-box;
+  height: var(--tile-height);
+  padding: 6px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tile .picture {
+  position: relative;
+  flex: none;
+  width: var(--picture-width);
+  height: var(--picture-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tile .picture > .icon:first-child { width: var(--big-icon); height: var(--big-icon); }
+/* A thumbnail shows once it has loaded, in place of the big icon, with a small one in its corner. */
+.tile .thumbnail { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+.tile .thumbnail.loaded { visibility: visible; }
+.tile .picture:has(.thumbnail.loaded) > .icon:first-child { visibility: hidden; }
+.tile .badge { position: absolute; left: 3px; bottom: 3px; display: none; filter: drop-shadow(0 0 2px #000); }
+.tile .picture:has(.thumbnail.loaded) > .badge { display: inline-block; }
+.tile .name {
+  width: 100%;
+  margin-top: 5px;
+  line-height: 17px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  display: -webkit-box; /* at most two lines, then "…" */
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.tile.shortcut .name { font-style: italic; }
+.tile.selected { color: var(--selected); background: color-mix(in srgb, var(--selected) 14%, transparent); }
+.tile.cursor { outline: 1px dashed var(--muted); outline-offset: -1px; }
+.panel.active .tile.cursor { background: var(--cursor); outline: 1px solid var(--accent); }
+
+/* New and changed items light up, then fade back to their own background; see ui/flash.js. */
+.changed { animation: flash var(--flash-time) ease-out; }
+@keyframes flash { from { background: color-mix(in srgb, var(--accent) 60%, transparent); } }
+
+/* Icons. Drive's own come as pictures (img.icon). The built-in ones (span.icon)
+   are simple shapes cut out of a color, one for each kind of item; the shapes
+   are variables, so a theme could change them later. */
+
+:root {
+  --shape-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 1h6.5L13 4.5V15H3z'/%3E%3C/svg%3E");
+  --shape-folder: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 3h5l2 2h7v9H1z'/%3E%3C/svg%3E");
+  --shape-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2l6 6h-4v6H6V8H2z'/%3E%3C/svg%3E");
+  --shape-drive: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 2h10l2 7H1zM1 10h14v4H1zm10.5 1.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6z'/%3E%3C/svg%3E");
+  --shape-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1h6.5L13 4.5V15H3zM5 7v1h6V7zm0 2.5v1h6v-1zM5 12v1h4v-1z'/%3E%3C/svg%3E");
+  --shape-cells: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1h6.5L13 4.5V15H3zM5 7h2.5v2H5zm3.5 0H11v2H8.5zM5 10h2.5v2H5zm3.5 0H11v2H8.5z'/%3E%3C/svg%3E");
+  --shape-slide: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1h6.5L13 4.5V15H3zM5 7.5h6V12H5z'/%3E%3C/svg%3E");
+  --shape-form: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1h6.5L13 4.5V15H3zM5 7h1.5v1.5H5zm2.5.25H11v1H7.5zM5 10.5h1.5V12H5zm2.5.25H11v1H7.5z'/%3E%3C/svg%3E");
+  --shape-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1h6.5L13 4.5V15H3zM4.5 8.5h7v3h-7z'/%3E%3C/svg%3E");
+  --shape-zip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1h6.5L13 4.5V15H3zM7 2v1.5h1.5V2zm1.5 1.5V5H10V3.5zM7 5v1.5h1.5V5zm1.5 1.5V8H10V6.5zM7 9h3v3H7z'/%3E%3C/svg%3E");
+  --shape-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 2.5h14v11H1zM2.5 12h11L10 7.5l-2.5 3L6 9zM11.5 4.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5z'/%3E%3C/svg%3E");
+  --shape-film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1 2.5h14v11H1zM6.5 5.5v5l4-2.5z'/%3E%3C/svg%3E");
+  --shape-note: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 2.5L14 1v9.5a2.2 2.2 0 1 1-1.5-2.1V4.3l-5 .9v7.3A2.2 2.2 0 1 1 6 10.4z'/%3E%3C/svg%3E");
+}
+
+.icon { display: inline-block; flex: none; width: 16px; height: 16px; vertical-align: -0.2em; }
+span.icon { background: var(--icon-color, var(--muted)); mask: var(--icon-shape, var(--shape-file)) center / contain no-repeat; }
+.kind-folder { --icon-color: var(--folder); --icon-shape: var(--shape-folder); }
+.kind-up { --icon-shape: var(--shape-up); }
+.kind-drive { --icon-shape: var(--shape-drive); }
+.kind-document { --icon-color: #4c8bf5; --icon-shape: var(--shape-lines); }
+.kind-spreadsheet { --icon-color: #23a566; --icon-shape: var(--shape-cells); }
+.kind-presentation { --icon-color: #f4b400; --icon-shape: var(--shape-slide); }
+.kind-form { --icon-color: #9a72e0; --icon-shape: var(--shape-form); }
+.kind-pdf { --icon-color: #ea4335; --icon-shape: var(--shape-band); }
+.kind-image { --icon-color: #ef6c57; --icon-shape: var(--shape-picture); }
+.kind-video { --icon-color: #e8453c; --icon-shape: var(--shape-film); }
+.kind-audio { --icon-color: #b07cf0; --icon-shape: var(--shape-note); }
+.kind-archive { --icon-color: #9aa0a6; --icon-shape: var(--shape-zip); }
+.kind-text { --icon-shape: var(--shape-lines); }
+.kind-file { --icon-color: #8ab4f8; }
+
+/* Setup page: the sample files button */
+.samples { color: var(--muted); }
+.samples button { margin-left: 0.5em; }
+.setup .open-settings { float: right; margin-top: 0.9em; }
+
+/* The settings window: search on top, categories on the left, options on the right */
+
+.settings {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: auto 1fr / 11em 1fr;
+}
+.settings header {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.6em;
+  padding: 0.6em;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.settings input[type=search] { flex: 1; }
+.settings nav { padding: 0.6em; display: flex; flex-direction: column; gap: 0.2em; border-right: 1px solid var(--line); }
+.settings nav button { border: none; background: none; text-align: left; }
+.settings .options { overflow-y: auto; padding: 0 1.2em 1.2em; }
+.settings .nothing { color: var(--muted); }
+.settings h2 { font-size: 1.15em; margin: 1.2em 0 0.4em; }
+
+.option {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 0.6em 0;
+  border-top: 1px solid var(--line);
+}
+.option[hidden], .settings [hidden] { display: none; }
+.option > * { grid-column: 1 / -1; }
+.option > .name { grid-column: 1; font-weight: 600; }
+.option > .reset { grid-area: 1 / 2; padding: 0 0.5em; }
+.option .tip { margin: 0.15em 0 0; color: var(--muted); font-weight: normal; }
+.option input[type=checkbox], .option input[type=radio] { margin: 0 0.5em 0 0; vertical-align: -0.1em; }
+.option .choice { display: block; margin-top: 0.6em; }
+.option .place { margin: 0.5em 0; overflow-wrap: anywhere; user-select: text; }
+.option .date-format { margin-top: 0.5em; }
+.option select, .option .own input { width: 18em; box-sizing: border-box; }
+.option .own { margin-top: 0.5em; }
+.option .example { margin-left: 0.8em; color: var(--accent); }
+.option .choice .tip, .option > .name:has(input) ~ .tip { margin-left: 1.5em; }
+
+/* Dialogs */
+
+dialog {
+  width: 30em;
+  max-width: calc(100vw - 4em);
+  padding: 1em 1.2em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 8px 32px #000a;
+}
+dialog::backdrop { background: #0007; }
+dialog:focus { outline: none; }
+dialog h2 { font-size: 1.05em; margin: 0 0 0.8em; }
+dialog p { margin: 0.5em 0; overflow-wrap: anywhere; }
+dialog p:empty { display: none; }
+dialog ul { margin: 0.4em 0; padding-left: 1.4em; max-height: 12em; overflow-y: auto; overflow-wrap: anywhere; }
+dialog .warning { color: var(--selected); }
+dialog .hint { color: var(--muted); font-size: 0.9em; }
+dialog label input { background: var(--bar); display: block; width: 100%; box-sizing: border-box; margin-top: 0.4em; }
+dialog progress { display: block; width: 100%; accent-color: var(--accent); }
+dialog .current { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+dialog footer { display: flex; justify-content: flex-end; gap: 0.5em; margin-top: 1.2em; }
+/* The button with the keyboard stands out. While a name is typed, the button Enter picks does. */
+dialog button:focus { outline: none; border-color: var(--accent); background: var(--button-hover); }
+dialog form:not(:has(button:focus)) button.default { border-color: var(--accent); }

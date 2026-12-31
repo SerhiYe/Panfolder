@@ -1,0 +1,6 @@
+# The same line endings on every PC, so every checkout and ZIP download builds
+# the same exe (the page's files are built into it byte for byte).
+* text=auto eol=lf
+
+# Windows batch files need Windows line endings.
+*.bat text eol=crlf

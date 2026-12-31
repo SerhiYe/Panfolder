@@ -1,0 +1,10 @@
+// For code editors only: checks the page's JavaScript using its JSDoc comments.
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "target": "es2024",
+    "module": "es2022",
+    "lib": ["es2024", "dom", "dom.iterable"]
+  },
+  "include": ["web"]
+}

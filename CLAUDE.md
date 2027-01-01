@@ -54,8 +54,8 @@ nothing in the shared code should depend on it.
   with defaults that already work well.
 - **Private.** The app contacts only the services the user connects. No telemetry, and no
   servers of ours.
-- **Nothing suspicious.** The app does only what users expect, gives them as little
-  reason for security worries as possible, and is easy to audit.
+- **No surprises.** The app does only what users expect, says openly what it does, and
+  is easy to audit.
 - **Secure.** Always look out for security hazards and possible vulnerabilities, in
   new code and old. Treat everything from outside the app as untrusted: file names,
   file contents, thumbnails, anything from the web.
@@ -99,7 +99,8 @@ branch `demo-pictures`.
 - Scripts can work in the windows in the background: build a copy of the source outside the
   project, with `--remote-debugging-port=9333` and `--remote-allow-origins=*` added to
   `AdditionalBrowserArgs`, and drive it through the browser's developer protocol. Give the test
-  exe a data folder of its own.
+  exe a data folder of its own. Only ever do this in such a throwaway copy, never in the
+  project's code: these switches let any program on the PC control the app.
 - Claude's computer use needs access to `panfolder.exe` and to `msedgewebview2.exe`, which owns
   menus and dialogs. It can't press Insert or the number pad's keys, and drops Ctrl and Shift on
   the mouse wheel. Post `WM_MOUSEWHEEL` to the app's `Chrome_RenderWidgetHostHWND` window

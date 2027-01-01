@@ -185,12 +185,12 @@ because an existing one may have Drive turned on already.
 If it doesn't work, show the step only when it's needed: after sign-in the app tries Drive,
 and only if Google answers that it's turned off, shows the link and a **Try again** button.
 
-**Find the downloaded key by itself** (task 51). While the setup page is open, the app looks in
-the Downloads folder for a new `client_secret*.json` and asks: "Found the key you just
-downloaded. Use it?" After "yes" it goes straight to Google's sign-in. To keep it
-unsuspicious, the page says that we do this, and the app looks only at files with that name,
-only while the page is open, and always asks first. Dropping the file stays, for browsers that
-save elsewhere.
+**Find the downloaded key by itself** (task 51, not built). While the setup page is open, the app
+would look in the Downloads folder for a new `client_secret*.json` and ask: "Found the key you
+just downloaded. Use it?" After "yes" it would go straight to Google's sign-in. The page would
+say openly that the app does this. The app would look only at files with that name, only while
+the page is open, and always ask first. Dropping the file stays, for browsers that save
+elsewhere.
 
 With both, the setup is: open the key page and accept the terms, download the file, confirm it
 in the app, allow access.

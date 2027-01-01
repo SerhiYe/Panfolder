@@ -4,6 +4,10 @@ What changed for people who use Panfolder, newest first.
 
 ## Not released yet
 
+### 2027-01-01
+
+- File names with several hidden direction marks can't scramble the app's questions either.
+
 ### 2026-12-31
 
 - A [demo in the browser](https://serhiye.github.io/Panfolder/), with sample files.

@@ -144,8 +144,14 @@ Each promise is enforced in one place in the code, so it's easy to check. The RE
 users about them.
 
 - **Only the services you connect.** Go refuses to contact any address that isn't on a fixed
-  list, which today holds only Google's (`google/net.go`). The page can't reach the internet
-  at all. WebView2 itself, a part of Windows, may contact Microsoft on its own, as Edge does.
+  list, which today holds only Google's (`google/net.go`). WebView2 itself, a part of Windows,
+  may contact Microsoft on its own, as Edge does.
+- **The page is shut in.** It can't load anything from the internet or open other windows: Go
+  answers all its requests, and sends a policy with each page that the web view enforces
+  (`page.go`). Two small gaps are left, which a policy can't close: a hostile script inside the
+  page could still connect to a server by WebRTC, made for video calls, or by asking the web view
+  to prepare a connection. So no such script may ever get in, which is why names and other data
+  never become HTML.
 - **Only safe actions.** On Google Drive the page can list, read details, ask what changed,
   create a folder, copy, rename, move and trash. It can't delete for good, empty the trash,
   change sharing or download files.

@@ -18,9 +18,17 @@ var webFiles embed.FS
 const pageOrigin = "https://app.invalid"
 
 // contentSecurityPolicy tells the web view that the page may only use its own
-// built-in files: no outside scripts, styles, images or connections.
+// built-in files: no outside scripts, styles, images or connections. "sandbox"
+// forbids everything it doesn't name, above all opening other windows, which
+// could show any website. Dialogs need "allow-forms" and "allow-modals". What a
+// policy can't forbid is in docs/architecture.md, under Security.
 const contentSecurityPolicy = "default-src 'self'; img-src 'self' data:; connect-src 'none'; " +
-	"object-src 'none'; base-uri 'none'; form-action 'none'"
+	"object-src 'none'; base-uri 'none'; form-action 'none'; " +
+	"sandbox allow-scripts allow-same-origin allow-forms allow-modals"
+
+// nothingAllowed is the header for answers that aren't pages, such as images and
+// errors. Opened as a page, they couldn't run scripts or reach anything.
+const nothingAllowed = "Content-Security-Policy: sandbox; default-src 'none'"
 
 var contentTypes = map[string]string{
 	".html": "text/html; charset=utf-8",
@@ -61,12 +69,11 @@ func imageLink(address string) (link, key string, ok bool) {
 	return link, query.Get("key"), link != ""
 }
 
-// imageHeaders go with each image Go passes to the page. "sandbox" keeps any
-// script from running even if the image were opened as a page, "nosniff" stops
-// the web view from guessing another type, and the web view may keep it an hour.
+// imageHeaders go with each image Go passes to the page. "nosniff" stops the
+// web view from guessing another type, and the web view may keep it an hour.
 func imageHeaders(contentType string) string {
 	return "Content-Type: " + contentType +
-		"\nContent-Security-Policy: sandbox; default-src 'none'" +
+		"\n" + nothingAllowed +
 		"\nX-Content-Type-Options: nosniff" +
 		"\nCache-Control: private, max-age=3600"
 }

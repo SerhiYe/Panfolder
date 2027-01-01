@@ -24,6 +24,13 @@ func TestPageFileServesOnlyTheAppsOwnFiles(t *testing.T) {
 	}
 }
 
+func TestPagesCantOpenWindows(t *testing.T) {
+	_, headers, _ := pageFile(pageOrigin + "/")
+	if !strings.Contains(headers, "; sandbox ") || strings.Contains(headers, "allow-popups") {
+		t.Errorf("the page could open other windows: %q", headers)
+	}
+}
+
 func TestImageLink(t *testing.T) {
 	link, key, ok := imageLink("https://app.invalid/image?link=https%3A%2F%2Flh3.googleusercontent.com%2Fa%3Ds220&key=f1%3A2026%3A186")
 	if !ok || link != "https://lh3.googleusercontent.com/a=s220" || key != "f1:2026:186" {

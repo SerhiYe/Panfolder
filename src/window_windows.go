@@ -162,7 +162,7 @@ func (w *window) configure(devMode bool) error {
 // serve answers every request the page makes: with a built-in file for the
 // app's own address, with a Drive thumbnail or icon for an image address, and
 // with "403 Forbidden" for anything else. So the window can only show the
-// app's own page, and the page can't reach the internet.
+// app's own page, and the page can't load anything from the internet.
 func (w *window) serve(req *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebView2WebResourceRequestedEventArgs) {
 	address, _ := req.GetUri()
 	if link, key, ok := imageLink(address); ok {
@@ -172,7 +172,7 @@ func (w *window) serve(req *edge.ICoreWebView2WebResourceRequest, args *edge.ICo
 	body, headers, ok := pageFile(address)
 	if !ok {
 		log.Printf("403 %s", address)
-		w.respond(args, 403, "Forbidden", "", nil)
+		w.respond(args, 403, "Forbidden", nothingAllowed, nil)
 		return
 	}
 	log.Printf("200 %s", address)
@@ -184,7 +184,7 @@ func (w *window) serve(req *edge.ICoreWebView2WebResourceRequest, args *edge.ICo
 func (w *window) serveImage(link, key string, args *edge.ICoreWebView2WebResourceRequestedEventArgs) {
 	deferral, err := args.GetDeferral()
 	if err != nil {
-		w.respond(args, 500, "Internal Server Error", "", nil)
+		w.respond(args, 500, "Internal Server Error", nothingAllowed, nil)
 		return
 	}
 	args.AddRef() // keep the request until it's answered
@@ -193,7 +193,7 @@ func (w *window) serveImage(link, key string, args *edge.ICoreWebView2WebResourc
 		w.dispatch(func() {
 			if err != nil {
 				log.Printf("image failed: %v", err) // never the link, which works as a pass to the picture
-				w.respond(args, 404, "Not Found", "", nil)
+				w.respond(args, 404, "Not Found", nothingAllowed, nil)
 			} else {
 				log.Printf("200 image")
 				w.respond(args, 200, "OK", imageHeaders(contentType), image)
